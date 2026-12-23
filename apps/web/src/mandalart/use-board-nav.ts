@@ -1,6 +1,7 @@
 import type { BlockId } from '@mandalart/core';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAppBack } from '@/app-bridge/use-app-back';
 
 // history.state를 그대로 넘기면 Next.js가 useSearchParams를 갱신하지 않으므로 필요한 값만 옮긴다.
 const navState = () => ({
@@ -48,6 +49,8 @@ export function useBoardNav() {
     // 상세 주소로 바로 들어와 앞선 기록이 없을 때
     else window.history.replaceState(navState(), '', urlWith({ detail: null }));
   };
+
+  useAppBack(editing || inDetail, back);
 
   useEffect(() => {
     const sync = () => {

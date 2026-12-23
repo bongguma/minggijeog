@@ -8,7 +8,7 @@ const config: NextConfig = {
   distDir: forApp ? 'dist-app' : '.next',
   // /m → /m/index.html. 단순한 파일 서버에서도 열린다.
   trailingSlash: true,
-  transpilePackages: ['@mandalart/core', '@mandalart/tokens'],
+  transpilePackages: ['@mandalart/bridge', '@mandalart/core', '@mandalart/tokens'],
 };
 
 export default config;

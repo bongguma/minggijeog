@@ -28,5 +28,6 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm --filter @mandalart/web build:app
       - run: pnpm --filter @mandalart/web exec playwright install --with-deps chromium
       - run: pnpm e2e
