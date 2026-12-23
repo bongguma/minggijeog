@@ -1,13 +1,14 @@
 import { progressOf, readCell } from '@mandalart/core';
 import type { ActionKey, CellKey, Mandalart } from '@mandalart/core';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
-import { Board } from './board';
+import { Board, focusBoardCell } from './board';
 import { CellPanel } from './cell-panel';
 import { EditSheet } from './edit-sheet';
-import { UndoIcon } from './icons';
+import { GoalDetail } from './goal-detail';
+import { BackIcon, UndoIcon } from './icons';
 import { summaryText } from './labels';
 import styles from './mandalart-view.module.css';
 import { initialSelection } from './selection';
@@ -16,7 +17,7 @@ import { SidePanel, focusSidePanel } from './side-panel';
 import { useBoardNav } from './use-board-nav';
 import { mandalartKey } from './use-mandalart';
 import { useMandalartEditor } from './use-mandalart-editor';
-import { boardMetrics, useViewport } from './use-viewport';
+import { boardMetrics, detailCellHeight, useViewport } from './use-viewport';
 
 interface MandalartViewProps {
   mandalart: Mandalart;
@@ -27,11 +28,13 @@ export function MandalartView({ mandalart, initialBlock }: MandalartViewProps) {
   const { id } = mandalart;
   const queryClient = useQueryClient();
   const { edit, undo, canUndo, saveFailed, retrySave } = useMandalartEditor(id);
-  const { editing, selectBlock, openEditor, back } = useBoardNav();
+  const { inDetail, editing, selectBlock, openDetail, openEditor, back } = useBoardNav();
   const viewport = useViewport();
   const { wide } = viewport;
   const metrics = boardMetrics(viewport);
-  const [selection, setSelection] = useState(() => initialSelection(mandalart, initialBlock));
+  const [selection, setSelection] = useState<Selection>(() =>
+    inDetail ? { block: 'core', cell: 'core' } : initialSelection(mandalart, initialBlock),
+  );
 
   const select = useCallback(
     (next: Selection) => {
@@ -43,12 +46,24 @@ export function MandalartView({ mandalart, initialBlock }: MandalartViewProps) {
 
   const pick = useCallback(
     (next: Selection) => {
+      if (next.cell === 'core') {
+        setSelection(next);
+        openDetail();
+        window.scrollTo(0, 0);
+        return;
+      }
       // 누른 칸의 입력칸은 이번 선택이 그려져야 생기므로 바로 그린다.
       flushSync(() => select(next));
       if (wide) focusSidePanel(next.cell);
     },
-    [select, wide],
+    [openDetail, select, wide],
   );
+
+  const wasInDetail = useRef(inDetail);
+  useEffect(() => {
+    if (wasInDetail.current && !inDetail) focusBoardCell(selection);
+    wasInDetail.current = inDetail;
+  }, [inDetail, selection]);
 
   const toggle = useCallback(
     (cell: ActionKey) => {
@@ -93,7 +108,25 @@ export function MandalartView({ mandalart, initialBlock }: MandalartViewProps) {
       )}
     </>
   );
-  const board = (
+  const backButton = (
+    <button type="button" className={styles.back} onClick={back}>
+      <BackIcon />
+      9×9 전체
+    </button>
+  );
+  const board = inDetail ? (
+    <GoalDetail
+      mandalart={mandalart}
+      block="core"
+      selected={selection.cell}
+      cellHeight={detailCellHeight(viewport)}
+      wide={wide}
+      onPick={(cell) => {
+        selectInBlock(cell);
+        if (wide) focusSidePanel(cell);
+      }}
+    />
+  ) : (
     <Board
       mandalart={mandalart}
       selection={selection}
@@ -109,7 +142,7 @@ export function MandalartView({ mandalart, initialBlock }: MandalartViewProps) {
     return (
       <main className={styles.wide}>
         <div className={styles.bar}>
-          <span className={styles.brand}>만다라트</span>
+          {inDetail ? backButton : <span className={styles.brand}>만다라트</span>}
           {undoButton}
         </div>
         <div className={styles.columns}>
@@ -134,11 +167,12 @@ export function MandalartView({ mandalart, initialBlock }: MandalartViewProps) {
   const inset: CSSProperties & Record<'--inset', string> = { '--inset': metrics.small ? '12px' : '20px' };
   return (
     <main className={styles.narrow} style={inset}>
-      <div className={styles.page}>
+      <div className={`${styles.page} ${inDetail ? styles.detail : ''}`}>
         <div className={styles.bar}>
-          {title}
+          {inDetail ? backButton : title}
           {undoButton}
         </div>
+        {inDetail && title}
         {summary}
         <div className={styles.board}>{board}</div>
       </div>

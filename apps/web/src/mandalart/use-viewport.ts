@@ -54,3 +54,9 @@ export function boardMetrics({ width, height, wide }: ReturnType<typeof useViewp
     doneLines: linesIn(cellHeight - layout.padding - layout.mark),
   };
 }
+
+/** 상세 화면 3×3의 칸 높이 */
+export function detailCellHeight({ height, wide }: ReturnType<typeof useViewport>) {
+  const [min, max, chrome] = wide ? [150, 242, 187] : [104, 172, 340];
+  return Math.max(min, Math.min(max, Math.floor((height - chrome) / 3)));
+}

@@ -1,0 +1,108 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  animation: open 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: scale(0.34);
+  }
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 11px 10px 12px;
+  border-radius: 8px;
+  font: var(--type-cell-detail);
+  letter-spacing: var(--tracking-cell-detail);
+  text-align: left;
+  transition: background-color 180ms ease-out;
+}
+
+.todo {
+  background: var(--todo);
+  font-weight: 500;
+}
+
+.done {
+  background: var(--done);
+  font-weight: 500;
+}
+
+.area {
+  background: var(--area);
+  color: var(--on-area);
+}
+
+.goal {
+  background: var(--goal);
+  color: var(--on-goal);
+}
+
+.selected {
+  position: relative;
+  z-index: 1;
+  box-shadow:
+    0 0 0 1.5px var(--bg),
+    0 0 0 3.5px var(--ink);
+}
+
+.text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.goal .text {
+  -webkit-line-clamp: 4;
+}
+
+.hint {
+  opacity: 0.62;
+}
+
+.progress {
+  width: 100%;
+  font: var(--type-caption);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.track {
+  display: block;
+  overflow: hidden;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--on-area) 16%, transparent);
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--on-area);
+  transition: width 240ms ease-out;
+}
+
+.mark {
+  align-self: flex-end;
+}
+
+.wide {
+  gap: 4px;
+}
+
+.wide .cell {
+  padding: 18px;
+  font: var(--type-heading);
+  letter-spacing: var(--tracking-heading);
+}

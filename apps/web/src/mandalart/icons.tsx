@@ -6,6 +6,14 @@ const line = {
   strokeLinejoin: 'round',
 } as const;
 
+export function BackIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+      <path {...line} d="M13 5.5L7.5 11l5.5 5.5" />
+    </svg>
+  );
+}
+
 export function UndoIcon() {
   return (
     <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">

@@ -11,6 +11,16 @@
   font-weight: 600;
 }
 
+.back {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 44px;
+  margin-left: -6px;
+  padding-right: 10px;
+  font-weight: 600;
+}
+
 .undo {
   display: grid;
   flex: 0 0 44px;
@@ -67,6 +77,17 @@
   letter-spacing: var(--tracking-title);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.narrow .detail {
+  padding-top: calc(5px + env(safe-area-inset-top));
+}
+
+.narrow .detail .title {
+  margin: 6px 0 4px;
+  font: var(--type-title-detail);
+  letter-spacing: var(--tracking-title-detail);
+  white-space: normal;
 }
 
 .dock {

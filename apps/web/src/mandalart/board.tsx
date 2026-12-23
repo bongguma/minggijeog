@@ -25,6 +25,9 @@ function cellAt(row: number, column: number): Selection | null {
 
 const domId = ({ block, cell }: Selection) => `cell-${block}-${cell}`;
 
+export const focusBoardCell = (selection: Selection) =>
+  document.getElementById(domId(selection))?.focus({ preventScroll: true });
+
 interface BoardProps {
   mandalart: Mandalart;
   selection: Selection;
@@ -78,7 +81,7 @@ export function Board({ mandalart, selection, metrics, wide, onSelect, onPick, o
                 cell={cell}
                 text={text}
                 done={done}
-                label={cellLabel(mandalart, cell)}
+                label={cellLabel(mandalart, cell) + (cell === 'core' ? ', 크게 보기' : '')}
                 selected={selection.block === block && selection.cell === cell}
                 checkable={wide}
                 onPick={onPick}
