@@ -27,6 +27,8 @@ export function parseCellKey(key: CellKey): CellRef {
   throw new Error(`알 수 없는 칸 주소: ${key}`);
 }
 
+export const isActionKey = (key: CellKey): key is ActionKey => key.startsWith('action:');
+
 /** 3×3에서 둘레 8칸이 놓이는 순서. 가운데(4번째)에는 center가 들어간다. */
 function ring<Center, Around>(center: Center, around: (slot: Slot) => Around): (Center | Around)[] {
   const cells = SLOTS.map(around);

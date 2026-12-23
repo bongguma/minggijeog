@@ -1,17 +1,18 @@
 'use client';
 
-import { progressOf } from '@mandalart/core';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { MandalartView } from './mandalart-view';
 import { Notice } from './notice';
 import { OpenLatest } from './open-latest';
 import { useMandalart } from './use-mandalart';
 
 export function MandalartScreen() {
-  const id = useSearchParams().get('id');
-  return id ? <LoadedMandalart key={id} id={id} /> : <OpenLatest />;
+  const params = useSearchParams();
+  const id = params.get('id');
+  return id ? <LoadedMandalart key={id} id={id} initialBlock={params.get('block')} /> : <OpenLatest />;
 }
 
-function LoadedMandalart({ id }: { id: string }) {
+function LoadedMandalart({ id, initialBlock }: { id: string; initialBlock: string | null }) {
   const router = useRouter();
   const { data: mandalart, isError, refetch } = useMandalart(id);
 
@@ -33,11 +34,5 @@ function LoadedMandalart({ id }: { id: string }) {
     );
   }
 
-  const { done, total } = progressOf(mandalart, 'core');
-  return (
-    <main>
-      <h1>{mandalart.core || '중심 목표를 적어 주세요'}</h1>
-      <p>{total === 0 ? '아직 적어 둔 실천 항목이 없어요' : `${total}개 중 ${done}개 완료`}</p>
-    </main>
-  );
+  return <MandalartView mandalart={mandalart} initialBlock={initialBlock} />;
 }

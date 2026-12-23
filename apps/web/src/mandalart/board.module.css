@@ -1,0 +1,113 @@
+.board,
+.block {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.board {
+  gap: 6px;
+  font: var(--type-cell);
+  letter-spacing: var(--tracking-cell);
+}
+
+.block {
+  gap: 1.5px;
+  min-width: 0;
+}
+
+.small {
+  font: var(--type-cell-phone);
+  letter-spacing: var(--tracking-cell-phone);
+}
+
+.cell {
+  position: relative;
+  min-width: 0;
+  height: var(--cell-height);
+  border-radius: 3px;
+  transition: background-color 180ms ease-out;
+}
+
+.todo {
+  background: var(--todo);
+}
+
+.done {
+  --lines: var(--done-lines);
+  background: var(--done);
+}
+
+.area {
+  background: var(--area);
+  color: var(--on-area);
+  font-weight: 700;
+}
+
+.goal {
+  background: var(--goal);
+  color: var(--on-goal);
+  font-weight: 700;
+}
+
+.selected {
+  z-index: 1;
+  box-shadow:
+    0 0 0 1.5px var(--bg),
+    0 0 0 3.5px var(--ink);
+}
+
+.pick {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  padding: 5px 1px 0 4px;
+  border-radius: inherit;
+  text-align: left;
+}
+
+.text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines);
+}
+
+.hint {
+  opacity: 0.62;
+}
+
+.mark {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  display: flex;
+  pointer-events: none;
+}
+
+.check {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+
+.wide {
+  gap: 10px;
+}
+
+.wide .block {
+  gap: 2px;
+}
+
+.wide .cell {
+  border-radius: 5px;
+}
+
+.wide .pick {
+  padding: 9px 6px 0 9px;
+}
