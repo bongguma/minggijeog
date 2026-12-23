@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { openSample } from './fixtures';
+import { expectSaved, openSample } from './fixtures';
 
 const isPhone = () => test.info().project.name === 'phone';
 const cell = (page: Page, name: string) =>
@@ -39,6 +39,7 @@ test('빈 만다라트에 목표와 항목을 적고 새로고침해도 남는�
   await write(page, '근력, 실천 항목 3: 비어 있음', '런지');
   await expect(page.getByText('1개 중 0개 완료')).toBeVisible();
 
+  await expectSaved(page, '런지');
   await page.reload();
   await expect(page.getByRole('heading', { name: '하프 마라톤 완주' })).toBeVisible();
   await expect(cell(page, '근력, 실천 항목 3: 런지')).toBeVisible();
@@ -52,6 +53,7 @@ test('완료하면 진행률이 바뀌고, 실행 취소하면 돌아온다', as
   await expect(page.getByText('63개 중 23개 완료')).toBeVisible();
   await expect(cell(page, '실천 항목 4: 10km 완주, 완료')).toBeVisible();
 
+  await expectSaved(page, '"text":"10km 완주","done":true');
   await page.reload();
   await expect(page.getByText('63개 중 23개 완료')).toBeVisible();
 
@@ -95,6 +97,7 @@ test('입력을 멈추면 저장 버튼 없이도 저장된다', async ({ page }
   await page.keyboard.press('End');
   await page.keyboard.insertText('하기');
   await expect(page.locator('[id="cell-0-action:0:4"]')).toHaveText('12km 완주하기');
+  await expectSaved(page, '12km 완주하기');
   await page.reload();
   await expect(page.locator('[id="cell-0-action:0:4"]')).toHaveText('12km 완주하기');
 });

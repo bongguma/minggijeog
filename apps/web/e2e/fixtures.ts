@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 /** 화면을 거치지 않고 저장소에 만다라트를 넣는다. 별표로 시작하는 항목은 완료한 것이다. */
@@ -42,4 +43,24 @@ export async function openSample(page: Page, query = '') {
     [`mandalart/${id}`, JSON.stringify(mandalart), JSON.stringify([id])] as const,
   );
   await page.goto(`/m/?id=${id}${query}`);
+}
+
+/** 글이 저장소에 닿을 때까지 기다린다. 화면은 저장보다 먼저 바뀌므로, 새로고침하기 전에 쓴다. */
+export async function expectSaved(page: Page, text: string) {
+  const readAll = () =>
+    page.evaluate(
+      () =>
+        new Promise<string>((resolve, reject) => {
+          const request = indexedDB.open('mandalart', 1);
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const all = request.result.transaction('documents').objectStore('documents').getAll();
+            all.onsuccess = () => {
+              request.result.close();
+              resolve(all.result.join());
+            };
+          };
+        }),
+    );
+  await expect.poll(readAll).toContain(text);
 }
