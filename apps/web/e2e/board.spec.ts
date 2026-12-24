@@ -7,8 +7,9 @@ const cell = (page: Page, name: string) =>
   page.getByRole('group', { name: '만다라트 9×9' }).getByRole('button', { name });
 
 /** 폭에 맞는 방법으로 칸 하나를 고친다. */
-async function write(page: Page, label: string, text: string) {
+async function write(page: Page, label: string, text: string, { stay = false } = {}) {
   await cell(page, label).first().click();
+  if (stay && !isPhone()) await page.getByRole('textbox', { name: '중심 목표' }).focus();
   if (isPhone()) {
     await page.getByRole('button', { name: /^(적기|수정)$/ }).click();
     await page.getByRole('dialog').getByRole('textbox').fill(text);
@@ -32,8 +33,10 @@ test('첫 화면에 81칸이 가로 스크롤 없이 모두 보인다', async ({
 
 test('빈 만다라트에 목표와 항목을 적고 새로고침해도 남는다', async ({ page }) => {
   await page.goto('/');
-  await write(page, '중심 목표: 비어 있음', '하프 마라톤 완주');
+  // 정가운데를 누르면 상세 화면으로 가고, 중심 목표는 거기서 적는다.
+  await write(page, '중심 목표: 비어 있음', '하프 마라톤 완주', { stay: true });
   await expect(page.getByRole('heading', { name: '하프 마라톤 완주' })).toBeVisible();
+  await page.getByRole('button', { name: '9×9 전체' }).click();
   await write(page, '세부 목표 1: 비어 있음', '근력');
   await expect(cell(page, '세부 목표 1: 근력')).toHaveCount(2);
   await write(page, '근력, 실천 항목 3: 비어 있음', '런지');
