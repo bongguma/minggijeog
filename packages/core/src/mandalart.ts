@@ -1,4 +1,4 @@
-import { SLOTS, parseCellKey } from './cell';
+import { SLOTS, isActionKey, parseCellKey } from './cell';
 import type { ActionKey, BlockId, CellKey } from './cell';
 
 export const MAX_TEXT_LENGTH = 30;
@@ -19,11 +19,13 @@ export interface Mandalart {
   updatedAt: string;
 }
 
-/** 모든 변경은 이 형태로 다룬다. 저장소, 위젯, 서버가 같은 타입을 쓴다. */
-export type CellChange = { opId: string; mandalartId: string; at: string } & (
+/** 칸 하나를 어떻게 바꾸는지. */
+export type CellEdit =
   | { cell: CellKey; field: 'text'; value: string }
-  | { cell: ActionKey; field: 'done'; value: boolean }
-);
+  | { cell: ActionKey; field: 'done'; value: boolean };
+
+/** 모든 변경은 이 형태로 저장한다. 저장소, 위젯, 서버가 같은 타입을 쓴다. */
+export type CellChange = { opId: string; mandalartId: string; at: string } & CellEdit;
 
 export interface Progress {
   done: number;
@@ -115,4 +117,13 @@ export function progressOf(mandalart: Mandalart, block: BlockId): Progress {
   const total = actions.filter((action) => action.text !== '').length;
   const done = actions.filter((action) => action.done).length;
   return { done, total, percent: total === 0 ? 0 : Math.round((done / total) * 100) };
+}
+
+/** edit을 적용하기 전으로 되돌리는 변경. 글을 비워 사라질 완료 표시도 되살린다. */
+export function invertEdit(before: Mandalart, edit: CellEdit): CellEdit[] {
+  const { text, done } = readCell(before, edit.cell);
+  if (edit.field === 'done') return [{ ...edit, value: done }];
+  const restored: CellEdit[] = [{ ...edit, value: text }];
+  if (done && isActionKey(edit.cell)) restored.push({ cell: edit.cell, field: 'done', value: true });
+  return restored;
 }

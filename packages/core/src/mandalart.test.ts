@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { applyChanges, createId, createMandalart, isMandalart, progressOf, readCell } from './index';
+import { applyChanges, createId, createMandalart, invertEdit, isMandalart, progressOf, readCell } from './index';
 import type { ActionKey, CellChange, CellKey } from './index';
 
 const at = '2026-01-01T00:00:00.000Z';
@@ -54,6 +54,15 @@ test('진행률은 글이 있는 항목만 센다', () => {
 
   const all = applyChanges(some, [done('action:0:1', true), done('action:3:0', true)]);
   expect(progressOf(all, 'core').percent).toBe(100);
+});
+
+test('되돌리면 고치기 전과 같고, 글을 비워 사라진 완료 표시도 돌아온다', () => {
+  const before = applyChanges(empty, [text('action:0:0', '3km'), done('action:0:0', true)]);
+  const edits = [text('action:0:0', ''), text('action:0:0', '5km'), done('action:0:0', false), text('core', '완주')];
+  for (const edit of edits) {
+    const undo = invertEdit(before, edit).map((inverse) => ({ ...base, ...inverse }));
+    expect(applyChanges(applyChanges(before, [edit]), undo)).toEqual(before);
+  }
 });
 
 test('저장된 값의 모양을 검사한다', () => {
