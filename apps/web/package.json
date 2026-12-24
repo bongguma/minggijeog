@@ -12,6 +12,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@mandalart/bridge": "workspace:*",
     "@mandalart/core": "workspace:*",
     "@mandalart/tokens": "workspace:*",
     "@tanstack/react-query": "^5.108.9",
