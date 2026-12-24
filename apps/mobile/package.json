@@ -1,0 +1,34 @@
+{
+  "name": "@mandalart/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start --dev-client",
+    "ios": "expo run:ios",
+    "android": "expo run:android",
+    "bundle": "expo export --platform ios --platform android --output-dir .expo/bundle",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@mandalart/bridge": "workspace:*",
+    "@mandalart/tokens": "workspace:*",
+    "expo": "~58.1.5",
+    "expo-constants": "~58.0.16",
+    "expo-dev-client": "~58.0.23",
+    "expo-splash-screen": "~58.0.16",
+    "expo-sqlite": "~58.0.20",
+    "expo-status-bar": "~58.0.6",
+    "expo-system-ui": "~58.0.7",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-webview": "14.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "~19.3.0",
+    "vitest": "^5.1.2"
+  }
+}

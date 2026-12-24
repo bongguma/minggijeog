@@ -14,8 +14,6 @@ pnpm 모노레포입니다. 의존 방향은 `apps → packages` 한쪽뿐입니
 | `packages/bridge` | 웹과 앱이 주고받는 메시지 규격 |
 | `packages/tokens` | 디자인시스템의 색, 글꼴, 간격 값 |
 
-폴더는 아래 순서의 PR에서 하나씩 추가됩니다.
-
 ## 시작하기
 
 Node 22 이상과 pnpm이 필요합니다.
@@ -37,3 +35,15 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm build
 - PR 하나는 한 가지 구조만 바꾸고, 그 자체로 CI를 통과합니다.
 - 앞 PR에 기대는 작업은 앞 PR의 브랜치를 base로 쌓고, 아래 PR부터 머지합니다.
 - 급한 운영 수정은 `main`에서 `fix/*`를 만들어 `main`에 머지한 뒤, 같은 내용을 `dev`에도 머지합니다.
+
+## 앱 실행하기
+
+Xcode나 Android Studio가 필요합니다. Expo Go가 아니라 개발 빌드로 실행합니다.
+
+```bash
+pnpm --filter @mandalart/web dev        # 터미널 1: http://localhost:3000
+adb reverse tcp:3000 tcp:3000           # Android만: 기기의 localhost를 컴퓨터로 연결
+pnpm --filter @mandalart/mobile ios     # 터미널 2: 또는 android
+```
+
+다른 주소를 열려면 `apps/mobile/.env.example`을 `.env.local`로 복사해 `EXPO_PUBLIC_WEB_URL`을 넣습니다.

@@ -2,6 +2,7 @@ import { BridgeError, Request, isMethod, methods } from './contract';
 import type { EventData, EventName, Inbound, Method, Params, Result } from './contract';
 
 export { PROTOCOL } from './contract';
+export type { Params, Result } from './contract';
 
 export type Handlers = { [M in Method]?: (params: Params<M>) => Promise<Result<M>> };
 
